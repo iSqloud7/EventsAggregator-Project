@@ -22,6 +22,10 @@ public class Wishlist {
     @JoinColumn(name = "theater_show_id", nullable = true)
     private TheaterShow theaterShow;
 
+    @ManyToOne
+    @JoinColumn(name = "movie_id", nullable = true)
+    private Movie movie;
+
     public Wishlist() {}
 
     public Wishlist(User user, Event event) {
@@ -36,10 +40,22 @@ public class Wishlist {
         this.event = null;
     }
 
+    public Wishlist(User user, Movie movie) {
+        this.user = user;
+        this.movie = movie;
+        this.event = null;
+    }
+
     public Wishlist(User user, Event event, TheaterShow theaterShow) {
         this.user = user;
         this.event = event;
         this.theaterShow = theaterShow;
+    }
+
+    public Wishlist(User user, Event event, Movie movie) {
+        this.user = user;
+        this.event = event;
+        this.movie = movie;
     }
 
     public Wishlist(Long id, User user, Event event, TheaterShow theaterShow) {
@@ -47,6 +63,13 @@ public class Wishlist {
         this.user = user;
         this.event = event;
         this.theaterShow = theaterShow;
+    }
+
+    public Wishlist(Long id, User user, Event event, Movie movie) {
+        this.id = id;
+        this.user = user;
+        this.event = event;
+        this.movie = movie;
     }
 
     public Long getId() {
@@ -79,5 +102,13 @@ public class Wishlist {
 
     public void setTheaterShow(TheaterShow theaterShow) {
         this.theaterShow = theaterShow;
+    }
+
+    public Movie getMovie() {
+        return movie;
+    }
+
+    public void setMovie(Movie movie) {
+        this.movie = movie;
     }
 }

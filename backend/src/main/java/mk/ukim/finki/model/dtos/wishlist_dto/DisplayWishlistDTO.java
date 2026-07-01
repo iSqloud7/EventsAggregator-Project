@@ -34,6 +34,17 @@ public record DisplayWishlistDTO(
             );
         }
 
+        if (wishlist.getMovie() != null) {
+            return new DisplayWishlistDTO(
+                    wishlist.getId(),
+                    wishlist.getUser().getId(),
+                    wishlist.getMovie().getId(),
+                    wishlist.getMovie().getTitle(),
+                    wishlist.getMovie().getImage(),
+                    "MOVIE"
+            );
+        }
+
         return new DisplayWishlistDTO(wishlist.getId(), wishlist.getUser().getId(), null, "Unknown Item", null, "UNKNOWN");
     }
 

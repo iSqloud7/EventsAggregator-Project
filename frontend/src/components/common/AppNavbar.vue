@@ -10,6 +10,8 @@
         <RouterLink v-if="auth.isAdmin" to="/events/add" class="btn btn-ghost btn-sm">+ Add Event</RouterLink>
         <RouterLink to="/theaters" class="nav-link">Theater Shows</RouterLink>
         <RouterLink v-if="auth.isAdmin" to="/theaters/add" class="btn btn-ghost btn-sm">+ Add Theater Show</RouterLink>
+        <RouterLink to="/movies" class="nav-link">Movies</RouterLink>
+        <RouterLink v-if="auth.isAdmin" to="/movies/add" class="btn btn-ghost btn-sm">+ Add Movie</RouterLink>
         <RouterLink v-if="auth.isLoggedIn" to="/wishlist" class="nav-link">Wishlist ❤️</RouterLink>
         <RouterLink v-if="auth.isAdmin" to="/users" class="nav-link">Users</RouterLink>
         <RouterLink v-if="auth.isAdmin || auth.isDeveloper" to="/stats" class="nav-link">Stats</RouterLink>
@@ -39,6 +41,7 @@
     <div class="mobile-menu" :class="{ open: menuOpen }" @click="menuOpen = false">
       <RouterLink to="/events">Events</RouterLink>
       <RouterLink to="/theaters">Theaters</RouterLink>
+      <RouterLink to="/movies">Movies</RouterLink>
       <RouterLink v-if="auth.isAdmin" to="/users">Users</RouterLink>
       <RouterLink v-if="auth.isAdmin" to="/events/add">+ Add Event</RouterLink>
       <RouterLink v-if="auth.isLoggedIn" to="/wishlist">Wishlist ❤️</RouterLink>

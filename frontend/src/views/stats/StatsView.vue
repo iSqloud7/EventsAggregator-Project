@@ -20,6 +20,10 @@
             <div class="stat-label">Total Theater Shows</div>
           </div>
           <div class="stat-card">
+            <div class="stat-value">{{ stats.totalMovies }}</div>
+            <div class="stat-label">Total Movies</div>
+          </div>
+          <div class="stat-card">
             <div class="stat-value">{{ stats.totalUsers }}</div>
             <div class="stat-label">Total Users</div>
           </div>
@@ -38,6 +42,11 @@
           <div class="chart-card">
             <h2 class="chart-title">Theater Shows by Month</h2>
             <Bar :data="theaterChartData" :options="chartOptions" />
+          </div>
+
+          <div class="chart-card">
+            <h2 class="chart-title">Movies by Month</h2>
+            <Bar :data="movieChartData" :options="chartOptions" />
           </div>
 
           <div class="chart-card">
@@ -69,15 +78,17 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tool
 
 const loading = ref(false)
 const stats = ref({
-  totalEvents: 0,
-  totalUsers: 0,
-  totalWishlists: 0,
+  totalEvents:          0,
+  totalUsers:           0,
+  totalWishlists:       0,
   totalWishlistsPerUser: 0,
-  totalTheaterShows: 0,
-  username: '',
-  eventsByMonth: {},
-  theatersByMonth: {},
-  usersByRole: {}
+  totalTheaterShows:    0,
+  totalMovies:          0,
+  username:             '',
+  eventsByMonth:        {},
+  theatersByMonth:      {},
+  moviesByMonth:        {},
+  usersByRole:          {}
 })
 
 const monthNames = {
@@ -92,7 +103,7 @@ const monthChartData = computed(() => ({
     label: 'Events',
     data: Object.values(stats.value.eventsByMonth || {}),
     backgroundColor: 'rgba(232, 255, 71, 0.7)',
-    borderColor: 'rgba(232, 255, 71, 1)',
+    borderColor:     'rgba(232, 255, 71, 1)',
     borderWidth: 1,
     borderRadius: 6
   }]
@@ -104,7 +115,19 @@ const theaterChartData = computed(() => ({
     label: 'Theater Shows',
     data: Object.values(stats.value.theatersByMonth || {}),
     backgroundColor: 'rgba(99, 102, 241, 0.7)',
-    borderColor: 'rgba(99, 102, 241, 1)',
+    borderColor:     'rgba(99, 102, 241, 1)',
+    borderWidth: 1,
+    borderRadius: 6
+  }]
+}))
+
+const movieChartData = computed(() => ({
+  labels: Object.keys(stats.value.moviesByMonth || {}).map(m => monthNames[m] || m),
+  datasets: [{
+    label: 'Movies',
+    data: Object.values(stats.value.moviesByMonth || {}),
+    backgroundColor: 'rgba(34, 197, 94, 0.7)',
+    borderColor:     'rgba(34, 197, 94, 1)',
     borderWidth: 1,
     borderRadius: 6
   }]
@@ -127,7 +150,7 @@ const chartOptions = {
   responsive: true,
   plugins: {
     legend: { display: false },
-    tooltip: { callbacks: { label: ctx => ` ${ctx.raw} events` } }
+    tooltip: { callbacks: { label: ctx => ` ${ctx.raw}` } }
   },
   scales: {
     x: { ticks: { color: '#a1a1aa' }, grid: { color: 'rgba(255,255,255,0.05)' } },
@@ -166,7 +189,7 @@ onMounted(async () => {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
@@ -190,8 +213,6 @@ onMounted(async () => {
   box-shadow: 0 12px 40px rgba(232, 255, 71, 0.08);
 }
 
-.stat-icon { font-size: 2.5rem; }
-
 .stat-value {
   font-family: var(--font-display);
   font-size: 3rem;
@@ -208,7 +229,7 @@ onMounted(async () => {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
 }
 
@@ -239,8 +260,12 @@ onMounted(async () => {
   text-transform: uppercase;
 }
 
+@media (max-width: 1024px) {
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
 @media (max-width: 768px) {
-  .stats-grid { grid-template-columns: 1fr; }
+  .stats-grid  { grid-template-columns: 1fr 1fr; }
   .charts-grid { grid-template-columns: 1fr; }
 }
 </style>

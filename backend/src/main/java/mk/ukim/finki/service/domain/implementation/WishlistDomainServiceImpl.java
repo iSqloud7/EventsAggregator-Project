@@ -1,10 +1,7 @@
 package mk.ukim.finki.service.domain.implementation;
 
 import mk.ukim.finki.model.entities.*;
-import mk.ukim.finki.model.exceptions.EventNotFoundException;
-import mk.ukim.finki.model.exceptions.TheaterShowNotFoundException;
-import mk.ukim.finki.model.exceptions.UserNotFoundException;
-import mk.ukim.finki.model.exceptions.WishlistAlreadyExistsException;
+import mk.ukim.finki.model.exceptions.*;
 import mk.ukim.finki.repository.*;
 import mk.ukim.finki.service.domain.WishlistDomainService;
 import org.springframework.stereotype.Service;
@@ -19,15 +16,18 @@ public class WishlistDomainServiceImpl implements WishlistDomainService {
     private final WishlistRepository wishlistRepository;
     private final EventRepository eventRepository;
     private final TheaterShowRepository theaterShowRepository;
+    private final MovieRepository movieRepository;
     private final UserRepository userRepository;
 
     public WishlistDomainServiceImpl(WishlistRepository wishlistRepository,
                                      EventRepository eventRepository,
                                      TheaterShowRepository theaterShowRepository,
+                                     MovieRepository movieRepository,
                                      UserRepository userRepository) {
         this.wishlistRepository = wishlistRepository;
         this.eventRepository = eventRepository;
         this.theaterShowRepository = theaterShowRepository;
+        this.movieRepository = movieRepository;
         this.userRepository = userRepository;
     }
 
@@ -49,6 +49,19 @@ public class WishlistDomainServiceImpl implements WishlistDomainService {
             }
             wishlist.setTheaterShow(theaterShow);
             wishlist.setEvent(null);
+            wishlist.setMovie(null);
+
+        } else if ("MOVIE".equalsIgnoreCase(type)) {
+            Movie movie = movieRepository.findById(itemId)
+                    .orElseThrow(() -> new MovieNotFoundException(itemId));
+
+            if (wishlistRepository.existsByUserAndMovie(user, movie)) {
+                throw new WishlistAlreadyExistsException();
+            }
+            wishlist.setMovie(movie);
+            wishlist.setEvent(null);
+            wishlist.setTheaterShow(null);
+
         } else {
             Event event = eventRepository.findById(itemId)
                     .orElseThrow(() -> new EventNotFoundException(itemId));
@@ -58,6 +71,7 @@ public class WishlistDomainServiceImpl implements WishlistDomainService {
             }
             wishlist.setEvent(event);
             wishlist.setTheaterShow(null);
+            wishlist.setMovie(null);
         }
 
         return Optional.of(wishlistRepository.save(wishlist));
@@ -70,15 +84,22 @@ public class WishlistDomainServiceImpl implements WishlistDomainService {
                 .orElseThrow(() -> new UserNotFoundException(userId));
 
         if ("THEATER".equalsIgnoreCase(type)) {
-            TheaterShow theaterShow = theaterShowRepository.findById(itemId)
-                    .orElseThrow(() -> new TheaterShowNotFoundException(itemId));
-            wishlistRepository.findByUserAndTheaterShow(user, theaterShow)
-                    .ifPresent(wishlistRepository::delete);
+            theaterShowRepository.findById(itemId).ifPresent(theaterShow ->
+                    wishlistRepository.findByUserAndTheaterShow(user, theaterShow)
+                            .ifPresent(wishlistRepository::delete)
+            );
+
+        } else if ("MOVIE".equalsIgnoreCase(type)) {
+            movieRepository.findById(itemId).ifPresent(movie ->
+                    wishlistRepository.findByUserAndMovie(user, movie)
+                            .ifPresent(wishlistRepository::delete)
+            );
+
         } else {
-            Event event = eventRepository.findById(itemId)
-                    .orElseThrow(() -> new EventNotFoundException(itemId));
-            wishlistRepository.findByUserAndEvent(user, event)
-                    .ifPresent(wishlistRepository::delete);
+            eventRepository.findById(itemId).ifPresent(event ->
+                    wishlistRepository.findByUserAndEvent(user, event)
+                            .ifPresent(wishlistRepository::delete)
+            );
         }
     }
 
@@ -97,6 +118,11 @@ public class WishlistDomainServiceImpl implements WishlistDomainService {
         if ("THEATER".equalsIgnoreCase(type)) {
             TheaterShow theaterShow = theaterShowRepository.findById(itemId).orElse(null);
             return theaterShow != null && wishlistRepository.existsByUserAndTheaterShow(user, theaterShow);
+
+        } else if ("MOVIE".equalsIgnoreCase(type)) {
+            Movie movie = movieRepository.findById(itemId).orElse(null);
+            return movie != null && wishlistRepository.existsByUserAndMovie(user, movie);
+
         } else {
             Event event = eventRepository.findById(itemId).orElse(null);
             return event != null && wishlistRepository.existsByUserAndEvent(user, event);

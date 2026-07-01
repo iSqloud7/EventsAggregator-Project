@@ -1,10 +1,7 @@
 package mk.ukim.finki.controller;
 
 import mk.ukim.finki.model.dtos.stats_dto.StatsDTO;
-import mk.ukim.finki.repository.EventRepository;
-import mk.ukim.finki.repository.TheaterShowRepository;
-import mk.ukim.finki.repository.UserRepository;
-import mk.ukim.finki.repository.WishlistRepository;
+import mk.ukim.finki.repository.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -20,14 +17,16 @@ public class StatsController {
     private final UserRepository userRepository;
     private final WishlistRepository wishlistRepository;
     private final TheaterShowRepository theaterShowRepository;
+    private final MovieRepository movieRepository;
 
     public StatsController(EventRepository eventRepository,
                            UserRepository userRepository,
-                           WishlistRepository wishlistRepository, TheaterShowRepository theaterShowRepository) {
+                           WishlistRepository wishlistRepository, TheaterShowRepository theaterShowRepository, MovieRepository movieRepository) {
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
         this.wishlistRepository = wishlistRepository;
         this.theaterShowRepository = theaterShowRepository;
+        this.movieRepository = movieRepository;
     }
 
 
@@ -62,16 +61,25 @@ public class StatsController {
                     return parts.length == 3 ? parts[1] : "Unknown";
                 }, Collectors.counting()));
 
+        Map<String, Long> moviesByMonth = movieRepository.findAll()
+                .stream()
+                .filter(t -> t.getNextShowDate() != null && t.getNextShowDate().contains("."))
+                .collect(Collectors.groupingBy(t -> {
+                    String[] parts = t.getNextShowDate().split("[.]");
+                    return parts.length == 3 ? parts[1] : "Unknown";
+                }, Collectors.counting()));
 
         return new StatsDTO(
                 eventRepository.count(),
                 theaterShowRepository.count(),
+                movieRepository.count(),
                 userRepository.count(),
                 wishlistRepository.count(),
                 totalWishlistsPerUser,
                 username,
                 eventsByMonth,
                 theatersByMonth,
+                moviesByMonth,
                 usersByRole
         );
     }

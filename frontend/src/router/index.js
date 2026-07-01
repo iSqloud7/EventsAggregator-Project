@@ -18,6 +18,20 @@ const routes = [
     meta: { requiresAdminOrDeveloper: true }
   },
   {
+    path: '/movies',         component: () => import('@/views/movies/MoviesView.vue')
+  },
+  {
+    path: '/movies/:id',     component: () => import('@/views/movies/MovieDetailView.vue')
+  },
+  {
+    path: '/movies/add',     component: () => import('@/views/movies/MovieFormView.vue'),
+    meta: { requiresAdminOrDeveloper: true }
+  },
+  {
+    path: '/movies/edit/:id',component: () => import('@/views/movies/MovieFormView.vue'),
+    meta: { requiresAdminOrDeveloper: true }
+  },
+  {
     path: '/users',
     component: () => import('@/views/users/UsersView.vue'),
     meta: { requiresAdmin: true }

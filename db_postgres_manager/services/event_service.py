@@ -13,12 +13,10 @@ def load_events_from_json(events: list):
 
         db_events = session.query(Event).all()
 
-        # DELETE — remove events that no longer exist in the scraped data.
         for db_event in db_events:
             key = (db_event.title, db_event.date_start)
 
             if key not in new_event_keys:
-                # Прво избриши ги wishlist записите за овој настан
                 session.query(Wishlist).filter_by(event_id=db_event.id).delete()
                 session.delete(db_event)
 

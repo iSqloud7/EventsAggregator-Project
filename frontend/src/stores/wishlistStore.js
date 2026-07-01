@@ -42,12 +42,17 @@ export const useWishlistStore = defineStore('wishlist', () => {
     const auth = useAuthStore()
     if (!auth.isLoggedIn || !auth.user) return
 
+    wishlist.value = wishlist.value.filter(
+        w => !(w.itemId === itemId && w.type.toUpperCase() === type.toUpperCase())
+    )
+
     loading.value = true
     try {
       await wishlistApi.removeFromWishlist(auth.user.id, itemId, type)
       await fetchWishlist()
     } catch (error) {
       console.error("Error removing from wishlist:", error)
+      await fetchWishlist()
     } finally {
       loading.value = false
     }

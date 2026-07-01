@@ -15,6 +15,7 @@
         <div class="hero-actions fade-up-4">
           <RouterLink to="/events" class="btn btn-primary">Browse Events</RouterLink>
           <RouterLink to="/theaters" class="btn btn-primary">Browse Theater Shows</RouterLink>
+          <RouterLink to="/movies" class="btn btn-primary">Browse Movies</RouterLink>
           <RouterLink v-if="!auth.isLoggedIn" to="/register" class="btn btn-ghost">Create Account</RouterLink>
         </div>
       </div>

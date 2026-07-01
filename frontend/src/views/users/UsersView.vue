@@ -26,7 +26,6 @@
         </div>
 
         <div v-else class="empty-state">
-          <div class="icon">👤</div>
           <p>No users found.</p>
         </div>
       </template>

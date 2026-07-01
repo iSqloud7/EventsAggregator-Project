@@ -1,9 +1,6 @@
 package mk.ukim.finki.repository;
 
-import mk.ukim.finki.model.entities.Wishlist;
-import mk.ukim.finki.model.entities.User;
-import mk.ukim.finki.model.entities.Event;
-import mk.ukim.finki.model.entities.TheaterShow;
+import mk.ukim.finki.model.entities.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -19,5 +16,8 @@ public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
     Optional<Wishlist> findByUserAndTheaterShow(User user, TheaterShow theaterShow);
     boolean existsByUserAndTheaterShow(User user, TheaterShow theaterShow);
     void deleteByTheaterShowId(Long theater_show_id);
+    Optional<Wishlist> findByUserAndMovie(User user, Movie movie);
+    boolean existsByUserAndMovie(User user, Movie movie);
+    void deleteByMovieId(Long movie_id);
     long countByUserUsername (String username);
 }
